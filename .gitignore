@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+*.pem
+
+# Generated files
+extension.zip

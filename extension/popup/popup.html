@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReqLite</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="logo">ReqLite</h1>
+      <div class="header-actions">
+        <button class="btn-icon" id="btnImport" title="导入 Postman Collection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="btnExport" title="导出为 cURL">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="btnHistory" title="历史记录">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="btnSettings" title="设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Request Panel -->
+    <main class="request-panel">
+      <!-- URL Bar -->
+      <div class="url-bar">
+        <select id="methodSelect" class="method-select">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+          <option value="HEAD">HEAD</option>
+          <option value="OPTIONS">OPTIONS</option>
+        </select>
+        <input type="text" id="urlInput" class="url-input" placeholder="输入请求 URL，例如 https://api.example.com/users" />
+        <button class="btn-send" id="btnSend">发送</button>
+      </div>
+
+      <!-- Tabs: Headers / Body / Params -->
+      <div class="tabs">
+        <button class="tab active" data-tab="params">Params</button>
+        <button class="tab" data-tab="headers">Headers</button>
+        <button class="tab" data-tab="body">Body</button>
+        <button class="tab" data-tab="auth">Auth</button>
+        <button class="tab" data-tab="env">Env</button>
+      </div>
+
+      <!-- Params Tab -->
+      <div class="tab-content active" id="tabParams">
+        <div class="kv-editor" id="paramsEditor">
+          <div class="kv-row">
+            <input class="kv-key" placeholder="参数名" />
+            <input class="kv-value" placeholder="值" />
+            <button class="kv-remove" title="删除">✕</button>
+          </div>
+        </div>
+        <button class="btn-add-row" id="addParamRow">+ 添加参数</button>
+      </div>
+
+      <!-- Headers Tab -->
+      <div class="tab-content" id="tabHeaders">
+        <div class="kv-editor" id="headersEditor">
+          <div class="kv-row">
+            <input class="kv-key" placeholder="Header 名" value="Content-Type" />
+            <input class="kv-value" placeholder="值" value="application/json" />
+            <button class="kv-remove" title="删除">✕</button>
+          </div>
+        </div>
+        <button class="btn-add-row" id="addHeaderRow">+ 添加 Header</button>
+      </div>
+
+      <!-- Body Tab -->
+      <div class="tab-content" id="tabBody">
+        <div class="body-options">
+          <select id="bodyType">
+            <option value="json">JSON</option>
+            <option value="form-data">Form Data</option>
+            <option value="x-www-form-urlencoded">x-www-form-urlencoded</option>
+            <option value="text">Text</option>
+          </select>
+        </div>
+        <textarea id="bodyEditor" class="body-editor" placeholder='{"key": "value"}' spellcheck="false"></textarea>
+      </div>
+
+      <!-- Auth Tab -->
+      <div class="tab-content" id="tabAuth">
+        <div class="auth-options">
+          <select id="authType">
+            <option value="none">无认证</option>
+            <option value="bearer">Bearer Token</option>
+            <option value="basic">Basic Auth</option>
+            <option value="apikey">API Key</option>
+          </select>
+        </div>
+        <div id="authFields" class="auth-fields">
+          <input type="text" id="authToken" class="auth-input" placeholder="输入 Token" />
+        </div>
+      </div>
+
+      <!-- Env Tab -->
+      <div class="tab-content" id="tabEnv">
+        <div class="env-selector">
+          <select id="envSelector">
+            <option value="default">默认环境</option>
+          </select>
+          <button class="btn-sm" id="addEnvBtn">+ 添加环境</button>
+          <button class="btn-sm" id="deleteEnvBtn">删除环境</button>
+        </div>
+        <div class="kv-editor" id="envEditor">
+          <div class="kv-row">
+            <input class="kv-key" placeholder="变量名 (如 {{baseUrl}})" />
+            <input class="kv-value" placeholder="变量值" />
+            <button class="kv-remove" title="删除">✕</button>
+          </div>
+        </div>
+        <button class="btn-add-row" id="addEnvRow">+ 添加变量</button>
+      </div>
+    </main>
+
+    <!-- Response Panel -->
+    <div class="response-panel" id="responsePanel">
+      <div class="response-header">
+        <div class="response-status" id="responseStatus">等待发送...</div>
+        <div class="response-meta" id="responseMeta"></div>
+        <div class="response-actions">
+          <button class="btn-sm" id="copyResponse">复制</button>
+          <button class="btn-sm" id="formatResponse">格式化</button>
+        </div>
+      </div>
+      <div class="tabs response-tabs">
+        <button class="tab active" data-tab="responseBody">响应体</button>
+        <button class="tab" data-tab="responseHeaders">响应头</button>
+      </div>
+      <div class="tab-content active" id="tabResponseBody">
+        <pre id="responseBody" class="response-body"></pre>
+      </div>
+      <div class="tab-content" id="tabResponseHeaders">
+        <pre id="responseHeadersContent" class="response-body"></pre>
+      </div>
+    </div>
+
+    <!-- History Panel -->
+    <div class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <h3>请求历史</h3>
+        <button class="btn-sm" id="clearHistory">清空</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

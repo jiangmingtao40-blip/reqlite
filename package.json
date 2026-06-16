@@ -1,0 +1,10 @@
+{
+  "name": "req-lite",
+  "version": "1.0.0",
+  "description": "ReqLite - 轻量浏览器原生 API 调试工具",
+  "scripts": {
+    "dev": "echo 'Load extension/ directory in Chrome via chrome://extensions'",
+    "build-icons": "node scripts/generate-icons.js"
+  },
+  "private": true
+}

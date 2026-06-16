@@ -1,0 +1,11 @@
+{
+  "name": "req-lite-server",
+  "version": "1.0.0",
+  "description": "ReqLite 后端服务 - 云同步与协作",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "node src/index.js"
+  },
+  "private": true
+}
